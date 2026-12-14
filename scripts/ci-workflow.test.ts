@@ -200,8 +200,16 @@ describe("Dependabot", () => {
         patterns: ["@opentelemetry/*", "@vercel/otel"],
         "update-types": ["major", "minor", "patch"],
       },
-      producao: { "dependency-type": "production", "update-types": ["minor", "patch"] },
-      desenvolvimento: { "dependency-type": "development", "update-types": ["minor", "patch"] },
+      producao: {
+        "dependency-type": "production",
+        "update-types": ["minor", "patch"],
+        "exclude-patterns": ["@opentelemetry/*", "@vercel/otel"],
+      },
+      desenvolvimento: {
+        "dependency-type": "development",
+        "update-types": ["minor", "patch"],
+        "exclude-patterns": ["@opentelemetry/*", "@vercel/otel"],
+      },
     })
   })
 })

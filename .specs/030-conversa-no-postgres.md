@@ -1,6 +1,7 @@
 ---
 title: Conversa no Postgres: intenções gravadas sem sql.array
-status: draft
+status: implemented
+implemented: 05719a0
 entrega: 5
 created: 2026-12-14
 ---

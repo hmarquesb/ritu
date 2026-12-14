@@ -1,3 +1,4 @@
+import { loop } from "@config/loop"
 import { describe, expect, it } from "vitest"
 import { z } from "zod"
 import { definirTool, type ToolContext } from "@/core/tools/tool"
@@ -392,19 +393,46 @@ describe("executarTrecho", () => {
     expect(fim).toEqual({ tipo: "sem_modelo" })
   })
 
-  it("timeout uma vez tenta de novo no mesmo modelo, contando chamada", async () => {
+  it("timeout troca para o próximo modelo, contando chamada", async () => {
     const m = montar([{ erro: "timeout" }, { chamadas: [fin] }])
     const { fim, estado } = await executarTrecho(agente, inicio(), ctx, m.deps)
     expect(fim.tipo).toBe("entregue")
     expect(estado.chamadas_de_modelo).toBe(2)
-    expect(m.runtime.pedidos.map((p) => p.modelo)).toEqual(["modelo-a", "modelo-a"])
+    expect(m.runtime.pedidos.map((p) => p.modelo)).toEqual(["modelo-a", "modelo-b"])
+    expect(m.etapas.find((e) => e.tipo === "troca_de_modelo")).toMatchObject({
+      nome: "modelo-b",
+      resumo: "timeout",
+    })
   })
 
-  it("timeout duas vezes encerra com erro", async () => {
+  it("timeout em todos os modelos encerra com erro de timeout", async () => {
     const m = montar([{ erro: "timeout" }, { erro: "timeout" }])
     const { fim } = await executarTrecho(agente, inicio(), ctx, m.deps)
     expect(fim).toEqual({ tipo: "erro", codigo: "timeout" })
     expect(m.etapas.at(-1)).toMatchObject({ tipo: "erro", status: "falhou" })
+  })
+
+  it("outro erro do modelo ainda repete uma vez no mesmo modelo", async () => {
+    const m = montar([{ erro: "indisponivel" }, { chamadas: [fin] }])
+    const { fim } = await executarTrecho(agente, inicio(), ctx, m.deps)
+    expect(fim.tipo).toBe("entregue")
+    expect(m.runtime.pedidos.map((p) => p.modelo)).toEqual(["modelo-a", "modelo-a"])
+  })
+
+  it("sem tempo para outro passo, encerra sem chamar o modelo", async () => {
+    const m = montar([{ chamadas: [fin] }])
+    const estado = { ...inicio(), ativo_ms: loop.timeoutTrechoMs - loop.tempoMinimoDoPassoMs + 1 }
+    const { fim } = await executarTrecho(agente, estado, ctx, m.deps)
+    expect(fim).toEqual({ tipo: "limite", motivo: "tempo" })
+    expect(m.runtime.pedidos).toHaveLength(0)
+  })
+
+  it("o tempo extra da nova tentativa soma ao orçamento do trecho", async () => {
+    const m = montar([{ chamadas: [fin] }])
+    const estado = { ...inicio(), ativo_ms: loop.timeoutTrechoMs, tempo_extra_ms: 18_000 }
+    const { fim } = await executarTrecho(agente, estado, ctx, m.deps)
+    expect(fim.tipo).toBe("entregue")
+    expect(m.runtime.pedidos[0]?.timeoutMs).toBe(loop.timeoutPassoMs)
   })
 
   it("mais de 4 tools no passo: excedentes recebem muitas_tools", async () => {

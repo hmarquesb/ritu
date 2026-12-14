@@ -99,16 +99,21 @@ function limiteAtingido(amb: Ambiente): FimDoTrecho | undefined {
   if (e.chamadas_de_modelo >= loop.maxChamadasDeModelo + (e.chamadas_extras ?? 0)) {
     return { tipo: "limite", motivo: "chamadas" }
   }
-  if (amb.medirAtivo() > loop.timeoutTrechoMs) return { tipo: "limite", motivo: "tempo" }
+  if (tempoRestante(amb) < loop.tempoMinimoDoPassoMs) return { tipo: "limite", motivo: "tempo" }
   if (e.tokens.entrada + e.tokens.saida > loop.maxTokensPorRun) {
     return { tipo: "limite", motivo: "tokens" }
   }
   return undefined
 }
 
+/** Orçamento do trecho que ainda resta: o teto mais o tempo extra da nova tentativa do Juiz. */
+function tempoRestante(amb: Ambiente): number {
+  return loop.timeoutTrechoMs + (amb.estado.tempo_extra_ms ?? 0) - amb.medirAtivo()
+}
+
 function pedidoDoPasso(amb: Ambiente, modelo: string) {
   const { agente, estado } = amb
-  const restante = loop.timeoutTrechoMs - amb.medirAtivo()
+  const restante = tempoRestante(amb)
   return {
     instrucoes: agente.instrucoes,
     mensagens: estado.mensagens.map((m) =>
@@ -208,7 +213,10 @@ async function concluirChamada(
   return { resultado: r }
 }
 
-/** rate_limit troca de modelo sem contar chamada; os demais erros contam e repetem uma vez. */
+/**
+ * rate_limit troca de modelo sem contar chamada. Os demais erros contam e encerram quando não sobra
+ * tempo para outro passo; timeout troca de modelo e os outros repetem uma vez.
+ */
 async function tratarFalha(
   amb: Ambiente,
   st: SessaoLlm,
@@ -221,6 +229,11 @@ async function tratarFalha(
     return "trocar"
   }
   amb.estado.chamadas_de_modelo += 1
+  if (tempoRestante(amb) < loop.tempoMinimoDoPassoMs) return "encerrar"
+  if (erro.code === "timeout") {
+    st.trocas += 1
+    return "trocar"
+  }
   st.falhasNoModelo += 1
   return st.falhasNoModelo < 2 ? "repetir" : "encerrar"
 }
@@ -260,10 +273,15 @@ async function sessaoLlm(amb: Ambiente, span: SpanAtivo): Promise<Chamada> {
     await prepararTentativa(amb, span, st, escolha)
     const t = await tentarModelo(amb, escolha.modelo)
     if ("resultado" in t) return concluirChamada(amb, span, st, escolha.modelo, t.resultado)
-    const decisao = await tratarFalha(amb, st, escolha.modelo, t.erro)
-    if (decisao === "encerrar") return encerrarComErro(amb, span, st, escolha.modelo, t.erro)
+    const anterior = escolha.modelo
+    const decisao = await tratarFalha(amb, st, anterior, t.erro)
+    if (decisao === "encerrar") return encerrarComErro(amb, span, st, anterior, t.erro)
     if (decisao === "trocar") {
       escolha = st.trocas > MAX_TROCAS_POR_CHAMADA ? null : await amb.deps.modelo.proximo()
+      // Sem outro modelo depois de um timeout, o fim é o timeout, não a falta de cota.
+      if (!escolha && t.erro.code === "timeout") {
+        return encerrarComErro(amb, span, st, anterior, t.erro)
+      }
     }
   }
   span.falhar("sem_modelo")

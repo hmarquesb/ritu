@@ -9,11 +9,14 @@ import { rotaDe, separarRota } from "./rota"
 
 export { diaDaCota, janelaDoMinuto } from "./janelas"
 
+/** cota: o modelo anterior não tinha vaga; 429: recusou por limite; timeout: não respondeu a tempo. */
+export type MotivoDaTroca = "cota" | "429" | "timeout"
+
 export type Troca = {
   papel: Papel
   de: string
   para: string
-  motivo: "cota" | "429"
+  motivo: MotivoDaTroca
   chave_de?: number
   chave_para?: number
 }
@@ -86,7 +89,7 @@ export function createModelRouter(deps: Deps): ModelRouter {
     return true
   }
 
-  function trocaEntre(papel: Papel, de: string, para: string, motivo: "cota" | "429"): Troca {
+  function trocaEntre(papel: Papel, de: string, para: string, motivo: MotivoDaTroca): Troca {
     const a = separarRota(de)
     const b = separarRota(para)
     const troca: Troca = { papel, de: a.modelo, para: b.modelo, motivo }
@@ -113,17 +116,20 @@ export function createModelRouter(deps: Deps): ModelRouter {
       const lista = filaDo(papel)
       const inicio = inicioDe(lista, opts.preferir)
       let anterior = inicio[0] ?? lista[0] ?? ""
-      let houve429 = false
+      // Falha da última rota que pede troca; sem ela, a troca é por cota.
+      let falha: MotivoDaTroca = "cota"
+      // Rotas que estouraram o tempo nesta sequência: a próxima volta vai para outro modelo.
+      const lentas = new Set<string>()
 
       return {
         async proximo() {
-          const tentativas = [...new Set([...inicio, ...lista])]
+          const tentativas = [...new Set([...inicio, ...lista])].filter((r) => !lentas.has(r))
           for (const rota of tentativas) {
             if (!(await reservarEMedir(rota))) continue
             if (rota === anterior) return { modelo: rota }
             const de = anterior
-            const motivo = houve429 ? "429" : "cota"
-            houve429 = false
+            const motivo = falha
+            falha = "cota"
             anterior = rota
             anunciarTroca(trocaEntre(papel, de, rota, motivo), opts.aoTrocar)
             return { modelo: rota, troca: { de, motivo } }
@@ -147,7 +153,11 @@ export function createModelRouter(deps: Deps): ModelRouter {
           const { modelo } = separarRota(rota)
           if (erro.code === "rate_limit") {
             await ledger.registrarRateLimit(rota)
-            houve429 = true
+            falha = "429"
+          }
+          if (erro.code === "timeout") {
+            lentas.add(rota)
+            falha = "timeout"
           }
           const rotulos = { modelo, papel, codigo: erro.code }
           telemetry.contador("ritu_llm_erros_total", rotulos)

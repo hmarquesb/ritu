@@ -1,4 +1,5 @@
 import { llmCotas } from "@config/index"
+import { loop } from "@config/loop"
 import { describe, expect, it } from "vitest"
 import type { Veredito } from "@/core/agents/judge/julgar"
 import { filtroVazio } from "@/core/knowledge/filtros"
@@ -296,6 +297,16 @@ describe("criarJuizDoRun.julgarEntrega", () => {
     )
     await m.julgar().catch(() => undefined)
     expect((await doJuiz(m))[0]?.resumo).toBe("reprovado: promessa; registros: jargao")
+  })
+
+  it("nova tentativa tem o seu tempo, mesmo com o trecho quase no fim", async () => {
+    const m = await montar(
+      [{ ...finalizar(), demoraMs: loop.timeoutTrechoMs - 1_000 }, finalizar()],
+      [reprovado(["promessa"]), ok()],
+    )
+    const r = await m.julgar()
+    expect(saidaDe(r.resultado).origem).toBe("agente")
+    expect(m.runtime.pedidos.at(-1)?.timeoutMs).toBe(loop.timeoutPassoMs)
   })
 
   it("nova tentativa que bate no limite de chamadas dá a saída segura", async () => {

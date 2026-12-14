@@ -30,10 +30,21 @@ describe("createFixedModel", () => {
     expect(await fornecedor.proximo()).toEqual({ modelo: "modelo-b" })
   })
 
-  it("não troca de modelo em erros que não são rate_limit", async () => {
+  it("troca de modelo depois de um timeout", async () => {
     const fornecedor = createFixedModel(["modelo-a", "modelo-b"])
 
     await fornecedor.falhou("modelo-a", new LlmError("timeout", "demorou"))
+
+    expect(await fornecedor.proximo()).toEqual({
+      modelo: "modelo-b",
+      troca: { de: "modelo-a", motivo: "timeout" },
+    })
+  })
+
+  it("não troca de modelo nos outros erros", async () => {
+    const fornecedor = createFixedModel(["modelo-a", "modelo-b"])
+
+    await fornecedor.falhou("modelo-a", new LlmError("indisponivel", "caiu"))
 
     expect(fornecedor.falhas).toHaveLength(1)
     expect(await fornecedor.proximo()).toEqual({ modelo: "modelo-a" })

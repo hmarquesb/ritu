@@ -1,4 +1,5 @@
 import { juiz as configDoJuiz } from "@config/juiz"
+import { loop as configDoLoop } from "@config/loop"
 import { nuncaCitar } from "@/core/agents/judge/entrada"
 import type { Judge, Veredito } from "@/core/agents/judge/julgar"
 import { mensagemDaNovaTentativa } from "@/core/agents/judge/textos"
@@ -215,6 +216,11 @@ export function criarJuizDoRun(deps: Deps) {
           { papel: "sistema", conteudo: mensagemDaNovaTentativa(v.apontamentos) },
         ],
         chamadas_extras: configDoJuiz.chamadasDaNovaTentativa,
+        // A correção tem o seu tempo, contado a partir de agora, e não só o que sobrou do trecho.
+        tempo_extra_ms: Math.max(
+          estado.tempo_extra_ms ?? 0,
+          estado.ativo_ms + configDoJuiz.tempoDaNovaTentativaMs - configDoLoop.timeoutTrechoMs,
+        ),
         entregas_recusadas: 0,
       },
       modelo: router.paraPapel("reforco", {

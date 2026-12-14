@@ -89,6 +89,29 @@ describe("createModelRouter", () => {
     expect((await f.proximo())?.modelo).toBe(decisao1)
   })
 
+  it("timeout troca com motivo timeout só nesta sequência, sem mexer na cota", async () => {
+    const { router, ledger } = setup()
+    const f = router.paraPapel("decisao")
+    expect((await f.proximo())?.modelo).toBe(decisao0)
+    await f.falhou(decisao0, new LlmError("timeout", "demorou"))
+    expect(await f.proximo()).toEqual({
+      modelo: decisao1,
+      troca: { de: decisao0, motivo: "timeout" },
+    })
+    expect((await ledger.uso()).find((u) => u.modelo === decisao0)?.esgotado_ate).toBeUndefined()
+    expect((await router.paraPapel("decisao").proximo())?.modelo).toBe(decisao0)
+  })
+
+  it("timeout em todos os modelos do papel: null", async () => {
+    const { router } = setup()
+    const f = router.paraPapel("apoio")
+    for (const m of llmCotas.papeis.apoio) {
+      expect((await f.proximo())?.modelo).toBe(m)
+      await f.falhou(m, new LlmError("timeout", "demorou"))
+    }
+    expect(await f.proximo()).toBeNull()
+  })
+
   it("preferir com vaga é devolvido; sem vaga segue a lista do começo", async () => {
     const { router, ledger } = setup()
     expect((await router.paraPapel("decisao", { preferir: decisao1 }).proximo())?.modelo).toBe(

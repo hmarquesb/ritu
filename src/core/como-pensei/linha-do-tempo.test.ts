@@ -372,16 +372,18 @@ describe("linhaDoTempo · passos", () => {
     ])
   })
 
-  it("troca de modelo por cota e por 429", () => {
+  it("troca de modelo por cota, por 429 e por timeout", () => {
     const v = passosDe(
       montar(run(), [
         etapa({ tipo: "troca_de_modelo", nome: "modelo-b", resumo: "cota" }),
         etapa({ tipo: "troca_de_modelo", nome: "modelo-b", resumo: "429" }),
+        etapa({ tipo: "troca_de_modelo", nome: "modelo-c", resumo: "timeout" }),
       ]),
     )
-    expect(v.slice(0, 2).map((p) => [p.tipo, p.frase])).toEqual([
+    expect(v.slice(0, 3).map((p) => [p.tipo, p.frase])).toEqual([
       ["troca", "Troquei de modelo: a cota do anterior acabou."],
       ["troca", "Troquei de modelo: o anterior não respondeu."],
+      ["troca", "Troquei de modelo: o anterior demorou demais."],
     ])
   })
 

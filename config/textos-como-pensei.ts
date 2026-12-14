@@ -87,6 +87,7 @@ export const textosComoPensei = {
     troca: {
       cota: "Troquei de modelo: a cota do anterior acabou.",
       indisponivel: "Troquei de modelo: o anterior não respondeu.",
+      lento: "Troquei de modelo: o anterior demorou demais.",
     },
     erro: "Tive um problema neste passo.",
     fim: {

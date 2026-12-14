@@ -314,6 +314,7 @@ function corpoDaAprovacao(e: RunEtapa): Corpo | undefined {
 function corpoDaTroca(e: RunEtapa): Corpo | undefined {
   if (e.resumo === "cota") return { tipo: "troca", frase: T.troca.cota }
   if (e.resumo === "429") return { tipo: "troca", frase: T.troca.indisponivel }
+  if (e.resumo === "timeout") return { tipo: "troca", frase: T.troca.lento }
   return undefined
 }
 

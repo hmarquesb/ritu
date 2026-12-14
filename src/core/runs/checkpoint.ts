@@ -45,6 +45,7 @@ export const checkpointSchema = z.object({
   ativo_ms: z.number().nonnegative(),
   modelo: z.string().optional(),
   chamadas_extras: contagem.optional(),
+  tempo_extra_ms: z.number().nonnegative().optional(),
   dados: z.unknown(),
 })
 
@@ -63,6 +64,8 @@ export type Checkpoint = {
   modelo?: string
   /** Chamadas de modelo a mais, somadas ao teto (nova tentativa do Juiz). */
   chamadas_extras?: number
+  /** Tempo a mais, somado ao teto do trecho (nova tentativa do Juiz). */
+  tempo_extra_ms?: number
   /** Contexto do preparo; quem define o formato é a 007. */
   dados: unknown
 }

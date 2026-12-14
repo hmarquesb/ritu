@@ -154,6 +154,7 @@ describe("config", () => {
       maxChamadasDeModelo: 6,
       timeoutTrechoMs: 25_000,
       timeoutPassoMs: 15_000,
+      tempoMinimoDoPassoMs: 4_000,
       maxTokensPorRun: 60_000,
       maxEntregasRecusadas: 3,
       maxToolsPorPasso: 4,
@@ -165,6 +166,7 @@ describe("config", () => {
     expect(config.juiz).toEqual({
       maxTentativas: 2,
       chamadasDaNovaTentativa: 2,
+      tempoDaNovaTentativaMs: 18_000,
       maxTrecho: 120,
       graves: [
         "promessa",

@@ -1,32 +1,26 @@
-import { exemploDaLanding, textosLanding } from "@config/textos-landing"
+import { textosLanding } from "@config/textos-landing"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import type { estadoDaEntrada } from "@/core/accounts/entrada"
-import type { KnowledgeBase } from "@/core/knowledge/knowledge-base"
+import type { SugestaoNaTela } from "@/core/conversation/visao"
 import { ChamadaFinal } from "./chamada-final"
-import { ConversaDeExemplo, sugestoesDoExemplo } from "./exemplo"
+import { ConversaDeExemplo } from "./exemplo"
 import { LandingSecoes } from "./secoes"
 
-// Base mínima: o teste dos ids contra a base real fica em config/index.test.ts.
-const kb = {
-  alimento: (id: string) => ({ id, nome: id === "arroz-branco" ? "Arroz branco" : id }),
-  pratica: (id: string) =>
-    id === "cha-gengibre-canela"
-      ? {
-          id,
-          tipo: "cha",
-          nome: "Chá de gengibre com canela",
-          preparo: "Ferva.",
-          ingredientes: ["gengibre", "canela"],
-        }
-      : { id, tipo: "pratica", nome: "Respiração lenta", preparo: "Respire.", ingredientes: [] },
-  preparo: (id: string) => ({
-    id,
-    nome: "Mingau",
-    titulo: "Mingau de {base} com {tempero}",
-    passos: "Cozinhe.",
-  }),
-} as unknown as KnowledgeBase
+// Blocos prontos: a montagem a partir da base é testada em src/app/_lib/exemplo.test.ts.
+const exemplo: SugestaoNaTela[] = [
+  {
+    posicao: 1,
+    tipo: "refeicao",
+    titulo: "Papa de arroz branco com canela",
+    como_fazer: "Cozinhar arroz branco até virar papa.",
+    itens: [{ alimento_id: "arroz-branco", nome: "Arroz branco", verbos: [], incerto: false }],
+    verbos: [],
+    motivo: "",
+    novidade: false,
+    podeTrocar: false,
+  },
+]
 const acao = async () => undefined
 const estado = (p: { google: boolean; demosHoje: number }): ReturnType<typeof estadoDaEntrada> => {
   const demo = p.demosHoje < 10
@@ -34,19 +28,11 @@ const estado = (p: { google: boolean; demosHoje: number }): ReturnType<typeof es
 }
 
 describe("ConversaDeExemplo", () => {
-  const html = renderToStaticMarkup(<ConversaDeExemplo kb={kb} />)
+  const html = renderToStaticMarkup(<ConversaDeExemplo sugestoes={exemplo} />)
 
-  it("os ids existem na base e os nomes aparecem no texto do agente", () => {
-    for (const ref of exemploDaLanding.sugestoes) {
-      const item = ref.tipo === "pratica" ? kb.pratica(ref.id) : kb.preparo(ref.id)
-      expect(item, ref.id).toBeDefined()
-      for (const id of "ingredientes" in ref ? ref.ingredientes : [])
-        expect(kb.alimento(id), id).toBeDefined()
-      expect(textosLanding.exemplo.agente.toLocaleLowerCase("pt-BR")).toContain(
-        (item?.nome ?? "").toLocaleLowerCase("pt-BR"),
-      )
-    }
-    expect(sugestoesDoExemplo(kb)).toHaveLength(3)
+  it("mostra os blocos recebidos", () => {
+    expect(html).toContain("Papa de arroz branco com canela")
+    expect(html).toContain("Cozinhar arroz branco até virar papa.")
   })
 
   it("é um figure com figcaption, sem log e sem nada tocável", () => {
@@ -64,7 +50,7 @@ describe("LandingSecoes", () => {
     const html = renderToStaticMarkup(
       <LandingSecoes
         estado={estado({ google: true, demosHoje: 0 })}
-        kb={kb}
+        exemplo={exemplo}
         acaoDemo={acao}
         acaoGoogle={acao}
       />,

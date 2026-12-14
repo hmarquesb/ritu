@@ -641,6 +641,9 @@ describe("conversar: mensagens", () => {
     expect(
       m.telemetry.logs.filter((l) => l.codigo === "resposta_segura").map((l) => l.campos.motivo),
     ).toEqual(["erro_na_conversa"])
+    const log = m.telemetry.logs.find((l) => l.codigo === "resposta_segura")
+    expect(log?.campos["erro.codigo"]).toBe("Error")
+    expect(JSON.stringify(log)).not.toContain("falha inesperada")
     const run = await runDe(m, r.run_id)
     expect(run.status).toBe("failed")
     const mensagens = await m.stores.messages.doDia(m.conta.id, run.dia)

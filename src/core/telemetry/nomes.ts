@@ -90,7 +90,7 @@ export const LOGS = {
   troca_de_modelo: "warn", // papel, de, para, motivo
   sem_modelo: "warn", // papel
   llm_erro: "warn", // modelo, papel, codigo
-  resposta_segura: "warn", // motivo
+  resposta_segura: "warn", // motivo; erro.codigo quando vem de um erro (029)
   atributo_proibido: "warn", // erro.codigo
   run_falhou: "error", // erro.codigo
   padroes_conta_falhou: "error", // erro.codigo (012; D1)

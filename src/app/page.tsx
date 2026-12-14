@@ -4,6 +4,7 @@ import { redirect } from "next/navigation"
 import { entrarComGoogleAcao, entrarNaDemonstracao } from "@/app/_acoes/sessao"
 import { BotaoDeEnvio } from "@/app/_entrada/cartao-de-entrada"
 import { contaAtual } from "@/app/_lib/conta"
+import { sugestoesDoExemplo } from "@/app/_lib/exemplo"
 import { Surface } from "@/components/base/surface"
 import { Logo } from "@/components/brand/logo"
 import { ConviteParaRolar } from "@/components/ritu/landing/convite"
@@ -116,7 +117,7 @@ export default async function Entrada(props: { searchParams: Promise<Busca> }) {
         </div>
         <LandingSecoes
           estado={estado}
-          kb={getContainer().knowledge}
+          exemplo={sugestoesDoExemplo(getContainer().knowledge)}
           acaoDemo={entrarNaDemonstracao}
           acaoGoogle={entrarComGoogleAcao}
         />

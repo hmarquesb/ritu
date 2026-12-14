@@ -12,7 +12,7 @@ An everyday Ayurvedic agent: you say how you feel, in free text, and it answers 
 </table>
 
 <!-- ritu:site -->
-Coming soon.
+[Try it: https://ritu-wheat.vercel.app](https://ritu-wheat.vercel.app)
 <!-- /ritu:site -->
 
 ## What it does
@@ -58,7 +58,7 @@ Memory comes in levels: the conversation, the home, tastes, what worked, what wa
 | Blocked prompt injections | — | 100% | ≥ 100% |
 | Decision calls per answer | 2,5 | 2,5 | ≤ 3 |
 
-4 checkpoints, from 2026-11-15 to 2026-11-23. All numbers in [evals/COMPARACAO.md](evals/COMPARACAO.md) and in Bastidores.
+4 checkpoints, from 2026-11-15 to 2026-11-23. All numbers in [evals/COMPARACAO.md](evals/COMPARACAO.md) and in [Bastidores](https://ritu-wheat.vercel.app/bastidores).
 <!-- /ritu:numeros -->
 
 ![Behind the scenes on a computer: the charts of each checkpoint's metrics, with the target marked on each one.](.docs/prints/bastidores-desktop.webp)

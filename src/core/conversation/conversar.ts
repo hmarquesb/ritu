@@ -11,7 +11,7 @@ import type { createInterpreter } from "@/core/agents/interpreter/interpretar"
 import type { MemoryAgent } from "@/core/agents/memory/memoria"
 import { acompanhanteV8 } from "@/core/agents/prompts/acompanhante.v8"
 import type { Clock } from "@/core/clock"
-import { RituError } from "@/core/errors"
+import { codigoDoErro, RituError } from "@/core/errors"
 import { conferirEntrada } from "@/core/guardrails/entrada"
 import { falaDeSaude } from "@/core/guardrails/saude"
 import type { KnowledgeBase } from "@/core/knowledge/knowledge-base"
@@ -420,8 +420,11 @@ export function createConversation(deps: Deps) {
     }
   }
 
-  async function respostaSegura(x: Execucao): Promise<RespostaDaConversa> {
-    telemetry.log("resposta_segura", { motivo: "erro_na_conversa" })
+  async function respostaSegura(x: Execucao, erro: unknown): Promise<RespostaDaConversa> {
+    telemetry.log("resposta_segura", {
+      motivo: "erro_na_conversa",
+      "erro.codigo": codigoDoErro(erro),
+    })
     const saida = saidaSegura()
     await fecharComoFalho(x, saida)
     await stores.messages.gravar(x.contaId, {
@@ -456,7 +459,7 @@ export function createConversation(deps: Deps) {
         await fecharComoFalho(x)
         throw e
       }
-      return respostaSegura(x)
+      return respostaSegura(x, e)
     }
   }
 

@@ -6,7 +6,7 @@ import {
   conteudoDaPendenciaSchema,
 } from "@/core/agents/companion/pergunta-do-run"
 import { type SaidaDoAcompanhante, saidaSegura } from "@/core/agents/companion/saida"
-import { RituError } from "@/core/errors"
+import { codigoDoErro, RituError } from "@/core/errors"
 import { pendenciaSchema } from "@/core/runs/checkpoint"
 import { RunNaoContinuavelError } from "@/core/runs/errors"
 import { gravarResposta } from "@/core/runs/gravar-resposta"
@@ -191,9 +191,12 @@ export function criarContinuar(deps: Deps) {
     return aposFim(x, r.saida, runAtual.com_incomodo)
   }
 
-  async function falhar(x: Retomada): Promise<Parte> {
+  async function falhar(x: Retomada, erro: unknown): Promise<Parte> {
     const { contaId, run } = x
-    telemetry.log("resposta_segura", { motivo: "erro_na_retomada" })
+    telemetry.log("resposta_segura", {
+      motivo: "erro_na_retomada",
+      "erro.codigo": codigoDoErro(erro),
+    })
     const saida = saidaSegura()
     const atual = await stores.runs.buscar(contaId, run.id)
     if (atual?.status === "running") await runs.encerrar(contaId, run.id, "failed", { saida })
@@ -207,7 +210,7 @@ export function criarContinuar(deps: Deps) {
       return await seguir(x, resposta)
     } catch (e) {
       if (e instanceof RunNaoContinuavelError) throw e
-      return falhar(x)
+      return falhar(x, e)
     }
   }
 

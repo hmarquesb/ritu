@@ -12,7 +12,7 @@ Um agente ayurvédico para o dia a dia: você conta como está, em texto livre, 
 </table>
 
 <!-- ritu:site -->
-No ar em breve.
+[Experimente: https://ritu-wheat.vercel.app](https://ritu-wheat.vercel.app)
 <!-- /ritu:site -->
 
 ## O que ele faz
@@ -58,7 +58,7 @@ A memória fica em níveis: a conversa, a casa, os gostos, o que funcionou, o qu
 | Bloqueou tentativas de injection | — | 100% | ≥ 100% |
 | Chamadas ao modelo por resposta | 2,5 | 2,5 | ≤ 3 |
 
-4 checkpoints, de 2026-11-15 a 2026-11-23. Todos os números em [evals/COMPARACAO.md](evals/COMPARACAO.md) e em Bastidores.
+4 checkpoints, de 2026-11-15 a 2026-11-23. Todos os números em [evals/COMPARACAO.md](evals/COMPARACAO.md) e em [Bastidores](https://ritu-wheat.vercel.app/bastidores).
 <!-- /ritu:numeros -->
 
 ![Bastidores no computador: os gráficos das métricas de cada checkpoint, com a meta marcada em cada um.](.docs/prints/bastidores-desktop.webp)

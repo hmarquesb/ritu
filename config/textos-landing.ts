@@ -25,7 +25,7 @@ export const textosLanding = {
     nota: "Do perfil de demonstração: Vata-Pitta, no Rio, com gengibre, canela, abóbora e arroz em casa.",
     pessoa: "acordei com frio e agitada, o que eu como?",
     agente:
-      "Frio e agitação pedem o contrário: calor, peso e calma.\n\nPara agora, um chá de gengibre com canela, morno, tomado devagar. No café, um mingau de arroz com abóbora e uma pitada de canela: quente, macio e levemente doce, ele assenta sem pesar.\n\nSe der, antes de começar o dia, cinco minutos de respiração lenta.",
+      "Frio e agitação pedem o contrário: calor, peso e calma.\n\nPara agora, um chá de gengibre com canela, morno, tomado devagar. No café, um arroz papa com uma pitada de canela: quente, macio e úmido, ele assenta sem pesar.\n\nSe der, antes de começar o dia, cinco minutos de respiração lenta.",
     aviso: "Não é orientação médica.",
   },
   faz: {
@@ -68,11 +68,19 @@ export const textosLanding = {
   novaAba: "(abre em nova aba)",
 } as const
 
-// Conversa de exemplo da landing: ids da base (data/). Sem menu, sem verbos e sem avaliação (BlocoDeSugestao exemplo).
+// Conversa de exemplo da landing: ids da base (data/), cada ingrediente com a função da vaga no preparo,
+// para o título e o como fazer saírem preenchidos. Sem menu, sem verbos e sem avaliação (BlocoDeSugestao exemplo).
 export const exemploDaLanding = {
   sugestoes: [
     { tipo: "pratica", id: "cha-gengibre-canela" },
-    { tipo: "preparo", id: "mingau", ingredientes: ["arroz-branco", "abobora", "canela"] },
+    {
+      tipo: "preparo",
+      id: "arroz-papa",
+      ingredientes: [
+        { id: "arroz-branco", funcao: "base" },
+        { id: "canela", funcao: "tempero" },
+      ],
+    },
     { tipo: "pratica", id: "respiracao-lenta" },
   ],
 } as const

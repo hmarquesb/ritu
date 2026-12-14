@@ -437,7 +437,7 @@ describe("config da landing, do Sobre e do README", () => {
       } else {
         expect(kb.preparo(sugestao.id), sugestao.id).toBeDefined()
         for (const ingrediente of sugestao.ingredientes) {
-          expect(kb.alimento(ingrediente), ingrediente).toBeDefined()
+          expect(kb.alimento(ingrediente.id), ingrediente.id).toBeDefined()
         }
       }
     }

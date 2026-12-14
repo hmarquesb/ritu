@@ -3,7 +3,8 @@ import { textosAlertas } from "@config/textos-alertas"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
-import { ConversaDeExemplo, sugestoesDoExemplo } from "@/components/ritu/landing/exemplo"
+import { sugestoesDoExemplo } from "@/app/_lib/exemplo"
+import { ConversaDeExemplo } from "@/components/ritu/landing/exemplo"
 import { Politica } from "@/components/ritu/sobre/politica"
 import { textosDaConversa } from "@/core/conversation/textos"
 import { contatoDePrivacidade } from "@/core/publico/contato"
@@ -112,8 +113,11 @@ describe("conversa de exemplo", () => {
   })
 
   it("renderiza o aviso e nenhum link", () => {
-    const html = renderToStaticMarkup(createElement(ConversaDeExemplo, { kb }))
+    const html = renderToStaticMarkup(
+      createElement(ConversaDeExemplo, { sugestoes: sugestoesDoExemplo(kb) }),
+    )
     expect(html).toContain(textosLanding.exemplo.aviso)
     expect(html).not.toContain("<a ")
+    expect(html, "lacuna crua no exemplo").not.toMatch(/\{\w+\}/)
   })
 })

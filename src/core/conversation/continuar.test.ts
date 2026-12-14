@@ -428,6 +428,8 @@ describe("continuar: recusas", () => {
     const logs = m.telemetry.logs.filter((l) => l.codigo === "resposta_segura")
     expect(logs.map((l) => l.campos.motivo)).toEqual(["erro_na_retomada"])
     expect(logs[0]?.nivel).toBe("warn")
+    expect(logs[0]?.campos["erro.codigo"]).toBe("Error")
+    expect(JSON.stringify(logs)).not.toContain("falha simulada")
   })
 
   it("mensagem nova cancela o run com pergunta aberta e mantém o respondido antes", async () => {

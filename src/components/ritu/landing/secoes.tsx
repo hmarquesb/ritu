@@ -1,5 +1,5 @@
 import type { estadoDaEntrada } from "@/core/accounts/entrada"
-import type { KnowledgeBase } from "@/core/knowledge/knowledge-base"
+import type { SugestaoNaTela } from "@/core/conversation/visao"
 import { ChamadaFinal, type ChamadaFinalProps } from "./chamada-final"
 import { ComoFunciona } from "./como-funciona"
 import { ConversaDeExemplo } from "./exemplo"
@@ -9,12 +9,12 @@ import { Revelar } from "./revelar"
 
 export type LandingSecoesProps = {
   estado: ReturnType<typeof estadoDaEntrada>
-  kb: KnowledgeBase
+  exemplo: SugestaoNaTela[]
   acaoDemo: ChamadaFinalProps["acaoDemo"]
   acaoGoogle: ChamadaFinalProps["acaoGoogle"]
 }
 
-export function LandingSecoes({ estado, kb, acaoDemo, acaoGoogle }: LandingSecoesProps) {
+export function LandingSecoes({ estado, exemplo, acaoDemo, acaoGoogle }: LandingSecoesProps) {
   return (
     <div id="conheca" className="mx-auto w-full max-w-[64rem] px-4 pb-12 min-[48rem]:px-6">
       <div
@@ -32,7 +32,7 @@ export function LandingSecoes({ estado, kb, acaoDemo, acaoGoogle }: LandingSecoe
           <ComoFunciona />
         </Revelar>
         <Revelar>
-          <ConversaDeExemplo kb={kb} />
+          <ConversaDeExemplo sugestoes={exemplo} />
         </Revelar>
         <Revelar>
           <FazENaoFaz />

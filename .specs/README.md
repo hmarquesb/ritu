@@ -69,3 +69,4 @@ Cada spec descreve **o quê e por quê** de uma parte. O **como** fica no plano 
 | # | Spec | Entrega | Depende de | Nível |
 |---|---|---|---|---|
 | 028 | `busca-nomes-e-cobertura` | Nomes de alimento no plural, com quantidade antes, "fresco" depois e "chá de" uma erva, ainda só por casamento exato com a base; sinônimos da cúrcuma; evals determinísticos de reconhecimento de nomes e de cobertura da busca por estado | 002, 007, 025 | Mecânica |
+| 029 | `site-para-avaliador` | Código do erro no log da saída segura (sem a mensagem); conversa de exemplo da landing preenchida pela base (papa de arroz com canela); `siteUrl` no ar e READMEs regerados | 007, 015, 024 | Núcleo, tela |

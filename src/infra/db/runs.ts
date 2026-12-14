@@ -23,8 +23,6 @@ const CAMPOS_JSON = new Set([
   "saida",
   "modelos",
 ])
-// OID de text[] no Postgres.
-const OID_TEXT_ARRAY = 1009
 const INDICE_RUN_ABERTO = "runs_uma_aberta_por_conta"
 
 // Só a violação do índice parcial de run aberto vira RunAbertoError; o resto passa.
@@ -56,7 +54,8 @@ function paraAtualizacao(
     if (valor === null) valores[coluna] = null
     else if (coluna === "momento") valores[coluna] = sql.json(momentoSchema.parse(valor))
     else if (CAMPOS_JSON.has(coluna)) valores[coluna] = sql.json(valor as JsonValor)
-    else if (coluna === "intencoes") valores[coluna] = sql.array(valor as string[], OID_TEXT_ARRAY)
+    // O driver v4 tirou sql.array(): o array vai como está e a coluna text[] dá o tipo.
+    else if (coluna === "intencoes") valores[coluna] = valor as string[]
     else valores[coluna] = valor
   }
   return { ...valores, atualizado_em: agora }

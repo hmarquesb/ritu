@@ -44,6 +44,15 @@ describe("codigoDoErro", () => {
     expect(codigoDoErro(comNome)).toBe("AI_APICallError")
   })
 
+  it("junta ao nome o código fixo da biblioteca, nunca um code com texto livre", () => {
+    const doDriver = Object.assign(new Error("sql.array() is removed"), { code: "ARRAY_REMOVED" })
+    expect(codigoDoErro(doDriver)).toBe("Error:ARRAY_REMOVED")
+    const doBanco = Object.assign(new Error("x"), { name: "PostgresError", code: "23505" })
+    expect(codigoDoErro(doBanco)).toBe("PostgresError:23505")
+    const livre = Object.assign(new TypeError("x"), { code: "acordei com frio" })
+    expect(codigoDoErro(livre)).toBe("TypeError")
+  })
+
   it("um nome estranho ou algo que não é Error vira desconhecido", () => {
     expect(codigoDoErro(Object.assign(new Error("x"), { name: "acordei com frio" }))).toBe(
       "desconhecido",

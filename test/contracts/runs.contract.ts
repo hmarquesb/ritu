@@ -161,6 +161,22 @@ export function runsContract(make: () => Promise<ContractEnv> | ContractEnv): vo
       expect(await runs.buscar(a, run.id)).toMatchObject({ momento: MOMENTO })
     })
 
+    // A conversa grava o caminho e as intenções logo depois do Intérprete (029: o driver v4 recusava sql.array).
+    it("atualizar grava as intenções, inclusive a lista vazia", async () => {
+      const { a } = await criarDuasContas(env.stores)
+      const { runs } = env.stores
+      const run = await abrir(env.stores, a)
+
+      await runs.atualizar(a, run.id, { caminho: "acompanhante", intencoes: ["momento", "casa"] })
+      expect(await runs.buscar(a, run.id)).toMatchObject({
+        caminho: "acompanhante",
+        intencoes: ["momento", "casa"],
+      })
+
+      await runs.atualizar(a, run.id, { intencoes: [] })
+      expect(await runs.buscar(a, run.id)).toMatchObject({ intencoes: [] })
+    })
+
     it("acrescentarEtapa numera em sequência e etapas devolve na ordem", async () => {
       const { a } = await criarDuasContas(env.stores)
       const { runs } = env.stores

@@ -1,6 +1,7 @@
 ---
 title: Site para quem avalia: erro registrado, exemplo preenchido e endereço no ar
-status: draft
+status: implemented
+implemented: 126efd6
 entrega: 5
 created: 2026-12-14
 ---

@@ -164,6 +164,7 @@ export function criarJuizDoRun(deps: Deps) {
       v = await judge.julgar({
         saida: pedido.saida,
         evitar: nuncaCitar(p.dados, kb),
+        momento: p.dados.qualidades.linhas_base,
         ...(nota !== undefined ? { nota_de_rotina: nota } : {}),
         tentativa: pedido.tentativa,
         ...(pedido.preferir !== undefined ? { preferir: pedido.preferir } : {}),

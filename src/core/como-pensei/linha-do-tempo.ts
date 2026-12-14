@@ -58,6 +58,7 @@ type Contexto = {
   propostas: Proposta[]
   recusouAntes: boolean
   usadasPorTool: Record<string, number>
+  ultimoJuiz?: number
 }
 
 const T = textosComoPensei.passos
@@ -253,7 +254,8 @@ function vereditoDoJuiz(resumo: string | null): VereditoDoJuiz | undefined {
   }
 }
 
-function corpoDoJuiz(e: RunEtapa): Corpo | undefined {
+// A última reprovação não tem passo seguinte: o run terminou na resposta segura.
+function corpoDoJuiz(e: RunEtapa, ctx: Contexto): Corpo | undefined {
   const v = vereditoDoJuiz(e.resumo)
   if (!v) return undefined
   if (v.tipo === "indisponivel")
@@ -261,11 +263,12 @@ function corpoDoJuiz(e: RunEtapa): Corpo | undefined {
   if (v.tipo === "aprovado") return { tipo: "revisao", frase: T.revisao.aprovada }
   if (v.tipo === "nota") return { tipo: "revisao", frase: T.revisao.comNota }
   const detalhe = v.motivos.length > 0 ? v.motivos.join("; ") : undefined
+  const ultima = e.ordem === ctx.ultimoJuiz
   return {
     tipo: "revisao",
-    frase: T.revisao.reprovada,
+    frase: ultima ? T.revisao.reprovadaNoFim : T.revisao.reprovada,
     ...(detalhe ? { detalhe } : {}),
-    marca: "corrigido",
+    ...(ultima ? {} : { marca: "corrigido" as const }),
   }
 }
 
@@ -398,6 +401,11 @@ function passosDoRun(etapas: RunEtapa[], ctx: Contexto): PassoNaTela[] {
   return passos
 }
 
+function ultimoJuizDe(etapas: RunEtapa[]): { ultimoJuiz?: number } {
+  const ordens = etapas.filter((e) => e.tipo === "juiz").map((e) => e.ordem)
+  return ordens.length > 0 ? { ultimoJuiz: Math.max(...ordens) } : {}
+}
+
 /** Transforma as etapas de um run na linha do tempo da tela Como pensei. Pura e sem lançar. */
 export function linhaDoTempo(p: {
   run: Run
@@ -417,6 +425,7 @@ export function linhaDoTempo(p: {
     propostas: p.propostas,
     recusouAntes: false,
     usadasPorTool: {},
+    ...ultimoJuizDe(etapas),
   }
   const passos = passosDoRun(etapas, ctx)
   const fim = fimDoRun(run)

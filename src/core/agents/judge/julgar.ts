@@ -31,6 +31,7 @@ export type Judge = {
     saida: SaidaDoAcompanhante
     evitar: string[]
     nota_de_rotina?: string
+    momento?: string[]
     tentativa: number
     preferir?: string
   }): Promise<Veredito>
@@ -95,6 +96,7 @@ export function createJudge(deps: Deps): Judge {
             saida: p.saida,
             evitar: p.evitar,
             nota_de_rotina: p.nota_de_rotina,
+            ...(p.momento !== undefined ? { momento: p.momento } : {}),
             kb,
           }),
           schema: saidaDoJuizSchema,

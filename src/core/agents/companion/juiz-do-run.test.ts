@@ -167,7 +167,7 @@ async function montar(
   const judge =
     vereditos === "lanca"
       ? {
-          pedidos: [] as { tentativa: number; nota_de_rotina?: string }[],
+          pedidos: [] as { tentativa: number; nota_de_rotina?: string; momento?: string[] }[],
           async julgar(): Promise<Veredito> {
             throw new Error("quebrou")
           },
@@ -231,6 +231,12 @@ describe("criarJuizDoRun.julgarEntrega", () => {
         tokens_entrada: 7,
       },
     ])
+  })
+
+  it("o Juiz recebe as linhas do momento, para conferir o motivo", async () => {
+    const m = await montar([finalizar()], [ok()])
+    await m.julgar()
+    expect(m.judge.pedidos[0]?.momento).toEqual(m.preparo.qualidades.linhas_base)
   })
 
   it("jargao é registro: entrega e grava os registros no resumo", async () => {

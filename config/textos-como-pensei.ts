@@ -82,6 +82,7 @@ export const textosComoPensei = {
       aprovada: "Revisei a resposta com cuidado: aprovada.",
       comNota: "Revisei a resposta com cuidado: aprovada, com uma nota de linguagem.",
       reprovada: "Revisei a resposta e pedi outra versão.",
+      reprovadaNoFim: "Revisei a resposta de novo e não aprovei.",
       indisponivel: "A revisão não respondeu; entreguei uma resposta segura.",
     },
     troca: {

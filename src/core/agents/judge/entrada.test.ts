@@ -242,4 +242,32 @@ describe("montarEntradaDoJuiz", () => {
     expect(bloco.split("alimentos:gengibre:").length - 1).toBe(1)
     expect(texto).not.toContain("alimentos:nao-existe")
   })
+  it("linhas do momento entram antes das citadas, para o Juiz conferir o motivo contra o momento", () => {
+    const texto = montarEntradaDoJuiz({
+      saida: saidaCom({
+        sugestoes: [
+          sugestao({
+            itens: [item({ nome: "gengibre", linha_base: "alimentos:gengibre" })],
+            linhas_base: ["alimentos:gengibre"],
+          }),
+        ],
+      }),
+      evitar: [],
+      momento: ["estados:agitada", "estados:com_frio", "estados:agitada"],
+      kb,
+    })
+    const bloco = texto.slice(texto.indexOf("<linhas_da_base>"), texto.indexOf("</linhas_da_base>"))
+    expect(bloco).toContain(`estados:agitada: ${linhaParaOJuiz("estados:agitada", kb)}`)
+    expect(bloco.split("estados:agitada:").length - 1).toBe(1)
+    expect(bloco.indexOf("estados:com_frio:")).toBeLessThan(bloco.indexOf("alimentos:gengibre:"))
+  })
+
+  it("sem momento, só as linhas citadas", () => {
+    const texto = montarEntradaDoJuiz({
+      saida: saidaCom({ sugestoes: [sugestao({ linhas_base: ["alimentos:gengibre"] })] }),
+      evitar: [],
+      kb,
+    })
+    expect(texto).not.toContain("estados:")
+  })
 })

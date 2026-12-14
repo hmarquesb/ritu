@@ -141,8 +141,10 @@ function refsDaBase(saida: SaidaDoAcompanhante): string[] {
   return [...new Set(refs)]
 }
 
-function linhasDaBase(saida: SaidaDoAcompanhante, kb: KnowledgeBase): string[] {
-  return refsDaBase(saida).flatMap((ref) => {
+// Linhas do momento (estados e incômodo) antes das citadas: o motivo liga a sugestão ao momento.
+function linhasDaBase(saida: SaidaDoAcompanhante, momento: string[], kb: KnowledgeBase): string[] {
+  const refs = [...new Set([...momento, ...refsDaBase(saida)])]
+  return refs.flatMap((ref) => {
     const linha = linhaParaOJuiz(ref, kb)
     return linha === undefined ? [] : [`${ref}: ${linha}`]
   })
@@ -166,10 +168,11 @@ type Entrada = {
   saida: SaidaDoAcompanhante
   evitar: string[]
   nota_de_rotina?: string
+  momento?: string[]
   kb: KnowledgeBase
 }
 
-// Entrada do Juiz: a resposta e o que ela carrega, com as linhas da base citadas e o que nunca pode aparecer.
+// Entrada do Juiz: a resposta e o que ela carrega, com as linhas do momento e da base citadas e o que nunca pode aparecer.
 export function montarEntradaDoJuiz(p: Entrada): string {
   const { saida, kb } = p
   const sugestoes = saida.sugestoes.map((s, i) => linhaDaSugestao(s, i + 1))
@@ -184,7 +187,7 @@ export function montarEntradaDoJuiz(p: Entrada): string {
     blocoNumaLinha("citados", saida.citados.map((c) => nomeDaLinha(c, kb)).join(", ")),
     blocoEmLinhas("incertos", saida.incertos),
     blocoNumaLinha("avisos", saida.avisos.map((a) => a.tipo).join(", ")),
-    blocoEmLinhas("linhas_da_base", linhasDaBase(saida, kb)),
+    blocoEmLinhas("linhas_da_base", linhasDaBase(saida, p.momento ?? [], kb)),
     blocoNumaLinha("nunca_citar", p.evitar.join(", ")),
     blocoNumaLinha("nota_de_rotina", p.nota_de_rotina ?? ""),
   ]

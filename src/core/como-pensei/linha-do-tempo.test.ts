@@ -372,6 +372,21 @@ describe("linhaDoTempo · passos", () => {
     ])
   })
 
+  it("duas reprovações: só a primeira foi corrigida; a última fica sem marca", () => {
+    const reprovado = () =>
+      etapa({
+        tipo: "juiz",
+        nome: "juiz",
+        status: "recusado",
+        resumo: "reprovado: motivo_sem_base",
+      })
+    const v = passosDe(montar(run(), [reprovado(), reprovado()]))
+    expect(v.slice(0, 2).map((p) => [p.frase, p.detalhe, p.marca])).toEqual([
+      ["Revisei a resposta e pedi outra versão.", "um motivo sem base", "corrigido"],
+      ["Revisei a resposta de novo e não aprovei.", "um motivo sem base", undefined],
+    ])
+  })
+
   it("troca de modelo por cota, por 429 e por timeout", () => {
     const v = passosDe(
       montar(run(), [

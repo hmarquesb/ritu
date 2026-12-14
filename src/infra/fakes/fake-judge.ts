@@ -1,6 +1,6 @@
 import type { Judge, Veredito } from "@/core/agents/judge/julgar"
 
-type PedidoDoJuiz = { tentativa: number; nota_de_rotina?: string }
+type PedidoDoJuiz = { tentativa: number; nota_de_rotina?: string; momento?: string[] }
 
 /** Juiz de teste que aprova tudo, sem apontamentos. */
 export function createApprovingJudge(): Judge {
@@ -32,6 +32,7 @@ export function createScriptedJudge(vereditos: Veredito[]): Judge & { pedidos: P
       pedidos.push({
         tentativa: p.tentativa,
         ...(p.nota_de_rotina !== undefined ? { nota_de_rotina: p.nota_de_rotina } : {}),
+        ...(p.momento !== undefined ? { momento: p.momento } : {}),
       })
       const veredito = vereditos[indice]
       if (!veredito) throw new Error("vereditos esgotados")

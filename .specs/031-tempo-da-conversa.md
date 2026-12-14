@@ -1,6 +1,7 @@
 ---
 title: Tempo da conversa: troca de modelo no timeout e tempo próprio para a correção
-status: approved
+status: implemented
+implemented: 486338d
 entrega: 5
 created: 2026-12-14
 ---

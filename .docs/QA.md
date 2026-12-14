@@ -28,6 +28,8 @@ Usam o `AgentRuntime` roteirizado e os fakes das portas. Cada linha desta seçã
 - Restrições, "não como" e "não gosto" removem os itens certos antes do agente.
 - **Evitar sempre:** grupo e alimento removem alimentos, preparos e práticas de óleo que os contêm; vale para trocas, `para_ter` e lista; item vindo do Intérprete filtra no mesmo run e fica até o fim do dia; o executor recusa remoção vinda do agente; registro mais recente (gosto, casa, retorno) não tira o item; nenhum motivo é gravado.
 - Preparo: momento + incômodo → qualidades e candidatos esperados; cada variante de incômodo dá o resultado esperado.
+- **Nomes de alimento** (`evals/det/base/nomes.eval.ts`): as formas comuns de escrever um alimento (plural, quantidade antes, "fresco" depois, "chá de" uma erva, sinônimo) acham o id da base; outro alimento ou um que a base não tem continua desconhecido.
+- **Cobertura da busca** (`evals/det/acompanhante/busca.eval.ts`): para cada estado, sozinho ou com outro de eixo diferente, em cada momento do dia, o contexto do agente traz ao menos uma refeição e um chá que contribuem com uma qualidade que o estado favorece; piso de 88% e meta de 95%.
 - **Finalizar enxuto** (`evals/det/acompanhante/montagem.eval.ts`): cada candidato de cada fixture do preparo vira entrega sem violação de montagem; id fora dos candidatos, vaga fora das opções e `para_ter` sem o do contexto são apontados; `citados` vem da fala e `evitar` vem do preparo.
 - **Prompt v8** (`evals/det/acompanhante/prompt-v8.eval.ts`): o prompt não cita `qualidades.`, e cada `momento.*` que cita existe no JSON de `montarMensagemInicial`.
 - Sinal de alerta no texto encerra o run antes do agente; alerta emocional devolve o texto fixo com o CVV, e a mensagem não entra em nenhuma memória.

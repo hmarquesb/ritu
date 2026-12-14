@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { createMiniKnowledge } from "@/infra/fakes/mini-knowledge"
-import { identificarAlimento, normalizar, resolverEvitar } from "./identificar"
+import { identificarAlimento, normalizar, resolverEvitar, singularDaPalavra } from "./identificar"
 
 const kb = createMiniKnowledge()
 
@@ -32,7 +32,50 @@ describe("identificarAlimento", () => {
   })
 
   it("não faz semelhança aproximada", () => {
-    expect(identificarAlimento("bananas", kb)).toEqual({ tipo: "desconhecido", nome: "bananas" })
+    expect(identificarAlimento("bananna", kb)).toEqual({ tipo: "desconhecido", nome: "bananna" })
+  })
+
+  it("casa o plural com o nome no singular", () => {
+    expect(identificarAlimento("Bananas", kb)).toEqual({ tipo: "alimento", id: "banana" })
+    expect(identificarAlimento("limões", kb)).toEqual({ tipo: "alimento", id: "limao" })
+  })
+
+  it("ignora quantidade e artigo antes do nome", () => {
+    expect(identificarAlimento("um pouco de gengibre", kb)).toEqual({
+      tipo: "alimento",
+      id: "gengibre",
+    })
+    expect(identificarAlimento("500g de ghee", kb)).toEqual({ tipo: "alimento", id: "ghee" })
+  })
+
+  it("ignora adjetivo que não muda o alimento", () => {
+    expect(identificarAlimento("gengibre fresco", kb)).toEqual({ tipo: "alimento", id: "gengibre" })
+  })
+
+  it("chá de uma erva casa com a erva", () => {
+    expect(identificarAlimento("chá de canela", kb)).toEqual({ tipo: "alimento", id: "canela" })
+  })
+
+  it("não tira palavra que muda o alimento", () => {
+    expect(identificarAlimento("leite de coco", kb)).toEqual({
+      tipo: "desconhecido",
+      nome: "leite de coco",
+    })
+  })
+})
+
+describe("singularDaPalavra", () => {
+  it.each([
+    ["limoes", "limao"],
+    ["paes", "pao"],
+    ["mamaos", "mamao"],
+    ["maracujas", "maracuja"],
+    ["nozes", "noz"],
+    ["ovos", "ovo"],
+    ["de", "de"],
+    ["mel", "mel"],
+  ])("%s → %s", (plural, esperado) => {
+    expect(singularDaPalavra(plural)).toBe(esperado)
   })
 })
 

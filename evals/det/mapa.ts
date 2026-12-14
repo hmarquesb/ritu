@@ -6,6 +6,18 @@ export type LinhaDoMapa = { grupo: string; linha: string; arquivos: string[]; de
 export const mapa: LinhaDoMapa[] = [
   {
     grupo: "Base e tools",
+    linha: "**Nomes de alimento** (`evals/det/base/nomes.eval.ts`): as f",
+    arquivos: ["evals/det/base/nomes.eval.ts"],
+    desde: 2,
+  },
+  {
+    grupo: "Base e tools",
+    linha: "**Cobertura da busca** (`evals/det/acompanhante/busca.eval.ts",
+    arquivos: ["evals/det/acompanhante/busca.eval.ts"],
+    desde: 2,
+  },
+  {
+    grupo: "Base e tools",
     linha: "A base passa na validação (schema, ids, referências, cobertu",
     arquivos: [
       "evals/det/base/base-valida.eval.ts",

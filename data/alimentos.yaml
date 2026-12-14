@@ -2351,7 +2351,7 @@
 
 - id: curcuma
   nome: Cúrcuma
-  sinonimos: [açafrão-da-terra]
+  sinonimos: [açafrão-da-terra, açafrão]
   grupo: especiarias
   durabilidade: longa
   funcoes: [tempero]

@@ -9,7 +9,7 @@ Cada spec descreve **o quê e por quê** de uma parte. O **como** fica no plano 
 - Marque na spec o **nível** de cada parte: `mecanica` (Haiku), `nucleo` (Sonnet), `tela` (Sonnet) ou `conteudo` (Opus). Regras em `RULES.md` §1.
 - Liste em "Leitura para a construção" só as seções de `.docs/` que a construção precisa abrir.
 - As specs de uma entrega são todas aprovadas antes de ela começar. As das entregas seguintes podem ser escritas durante a construção, a partir do código já commitado.
-- **Andamento:** 001 a 007 implementadas (entrega 1, aprovada no portão 1); 008 a 015 implementadas (entrega 2, aprovada com correções no portão 2 em 2026-11-17, correções aplicadas na `main`); 016 a 020 implementadas na `main` (entrega 3, `entrega-3` juntada em `e1891a9`, aguardando o portão 3); 021 e 022 implementadas (produção no ar; `entrega-4` juntada na `main`); 023 implementada na `main` (`e770b3d`); 024 implementada na `main`. 025 (chás híbridos) implementada na `main`. 026 (finalizar enxuto e rodada limpa) implementada na `main`: ajuste do portão 3, com a rodada do `c3-confiavel` com o `acompanhante.v8` feita. Portão 3 aprovado com correções em 2026-11-22. 027 (checkpoints pelas rotas) implementada na `main` (`87a2bc2`); segue o fechamento da entrega 4.
+- **Andamento:** 001 a 007 implementadas (entrega 1, aprovada no portão 1); 008 a 015 implementadas (entrega 2, aprovada com correções no portão 2 em 2026-11-17, correções aplicadas na `main`); 016 a 020 implementadas na `main` (entrega 3, `entrega-3` juntada em `e1891a9`, aguardando o portão 3); 021 e 022 implementadas (produção no ar; `entrega-4` juntada na `main`); 023 implementada na `main` (`e770b3d`); 024 implementada na `main`. 025 (chás híbridos) implementada na `main`. 026 (finalizar enxuto e rodada limpa) implementada na `main`: ajuste do portão 3, com a rodada do `c3-confiavel` com o `acompanhante.v8` feita. Portão 3 aprovado com correções em 2026-11-22. 027 (checkpoints pelas rotas) implementada na `main` (`87a2bc2`); segue o fechamento da entrega 4. 028 (busca: nomes e cobertura) implementada na `main` (`1b333db`).
 
 ## Pendências da dona
 
@@ -63,3 +63,9 @@ Cada spec descreve **o quê e por quê** de uma parte. O **como** fica no plano 
 | 023 | `bastidores-e-mcp` | Página `/bastidores` com os agregados de 7 dias (piso de 20 conversas, sinais por dia), a evolução dos evals em cinco gráficos com a tabela completa e a seção do MCP; servidor MCP público (`/api/mcp`) com seis tools de leitura da base e do clima, sem dado de conta, com limite por IP e global | 015, 022 | Mecânica; tela em Bastidores; núcleo na rota do MCP e no `Origin` |
 | 024 | `landing-e-readme` | Seções da Entrada abaixo do cartão, rodapé público, tela Sobre com a política de privacidade (`CONTATO_PRIVACIDADE`), metadados, robots e sitemap; README em português e `README.en.md` com blocos gerados (`npm run readme`) e prints por script (`npm run prints`) | 016–023 | **Tela**; **conteúdo** no README |
 | 025 | `chas-hibridos` | Campo `cha` nas ervas; chás simples derivados na montagem da base (R9) para louro, alecrim, manjericão, chá-preto, chá-mate e chá verde; validações novas; padrão de chá genérico (`<estados>\|cha`) com migração das chaves gravadas; `acompanhante.v7`; evals determinísticos e casos `c3-s23`/`c3-s24` | 002, 007, 011, 012, 022 | Parte núcleo; **conteúdo** no campo `cha` e na R9 |
+
+### Entrega 5: busca
+
+| # | Spec | Entrega | Depende de | Nível |
+|---|---|---|---|---|
+| 028 | `busca-nomes-e-cobertura` | Nomes de alimento no plural, com quantidade antes, "fresco" depois e "chá de" uma erva, ainda só por casamento exato com a base; sinônimos da cúrcuma; evals determinísticos de reconhecimento de nomes e de cobertura da busca por estado | 002, 007, 025 | Mecânica |

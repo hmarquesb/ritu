@@ -1,6 +1,7 @@
 ---
 title: Busca: nomes de alimento e cobertura por estado
-status: draft
+status: implemented
+implemented: 1b333db
 entrega: 5
 created: 2026-12-14
 ---
